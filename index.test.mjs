@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {run} from "./index.mjs";
+const input=JSON.parse(readFileSync(new URL("./example.json",import.meta.url)));
+const expected=JSON.parse(readFileSync(new URL("./expected.json",import.meta.url)));
+test("documented example",()=>assert.deepEqual(run(input),expected));
+test("CLI accepts JSON input",()=>{const r=spawnSync(process.execPath,[fileURLToPath(new URL("./index.mjs",import.meta.url)),fileURLToPath(new URL("./example.json",import.meta.url))],{encoding:"utf8"});assert.equal(r.status,0,r.stderr);assert.deepEqual(JSON.parse(r.stdout),expected)});
+test("CLI rejects missing argument",()=>{const r=spawnSync(process.execPath,[fileURLToPath(new URL("./index.mjs",import.meta.url))],{encoding:"utf8"});assert.notEqual(r.status,0)});
